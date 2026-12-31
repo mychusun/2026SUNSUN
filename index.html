@@ -76,7 +76,7 @@ li.folder{display:block}.folder details{width:100%}.folder summary{cursor:pointe
 <script>
 // Supabase 주소와 공개(publishable/anon) 키를 넣으세요. 비워 두면 미리보기 모드입니다.
 const URL_='https://xeyaaetfegmvgwhmuuyj.supabase.co', KEY='sb_publishable_PY2jy9vYIywJJbJ84NeLhg_BR3uuVPd';
-const MAIN=[['daesang','올해의 훈선 (대상)'],['first','올해의 1차'],['twoshot','올해의 투샷'],['face','올해의 얼굴합'],['reels','올해의 릴스'],['behind','올해의 비하인드'],['content','올해의 자컨'],['love','올해의 럽스타그램·럽버스·디엠']];
+const MAIN=[['daesang','올해의 훈선 (대상)'],['first','올해의 1차'],['twoshot','올해의 투샷'],['face','올해의 얼굴합'],['reels','올해의 릴스'],['behind','올해의 비하인드'],['content','올해의 콘텐츠'],['love','올해의 럽스타그램·럽버스·디엠']];
 const MONTHS=[...Array(12)].map((_,i)=>['m'+(i+1),(i+1)+'월 훈선']);
 const $=id=>document.getElementById(id), el=(t,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;return e};
 const get=k=>{try{return localStorage.getItem(k)}catch{return null}}, set=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};

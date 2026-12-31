@@ -25,7 +25,7 @@ li{background:#fff;border:3px solid #2b446e;padding:8px;margin-bottom:8px;overfl
 <script>
 // index.html과 같은 주소·공개 키를 넣으세요.
 const URL_='https://xeyaaetfegmvgwhmuuyj.supabase.co', KEY='sb_publishable_PY2jy9vYIywJJbJ84NeLhg_BR3uuVPd';
-const CATS={daesang:'대상',first:'1차',twoshot:'투샷',face:'얼굴합',reels:'릴스',behind:'비하인드',content:'자컨',love:'럽스타·럽버스·디엠'};
+const CATS={daesang:'대상',first:'1차',twoshot:'투샷',face:'얼굴합',reels:'릴스',behind:'비하인드',content:'콘텐츠',love:'럽스타·럽버스·디엠'};
 const $=id=>document.getElementById(id), el=(t,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;return e};
 let token='',items=[],editing=null,layout={};
 for(const [v,n] of Object.entries(CATS)){const l=el('label'),c=el('input');c.type='checkbox';c.value=v;l.append(c,' '+n);$('cats').append(l)}
