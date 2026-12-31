@@ -38,6 +38,7 @@ input,li{border:3px solid var(--ink)}li{background:#fff}.slot label{border:3px d
 #chips,#months{flex-wrap:wrap;display:flex;gap:8px;overflow:visible;padding:4px 0}#months{border-top:3px dashed var(--ink);margin-top:6px;padding-top:10px}
 #months[hidden],#pick[hidden]{display:none}#head{margin-top:16px}progress{width:100%;height:12px;accent-color:#5870b8}
 li{flex-wrap:wrap;content-visibility:visible}.media{width:100%;max-height:360px;object-fit:contain;background:#e7f1ff}
+li.folder{display:block}.folder details{width:100%}.folder summary{cursor:pointer;font-size:19px}.folder ul{margin:10px 0 0}
 </style></head><body>
 <header><h1><a href="#">2026 훈선 어워즈</a></h1></header>
 <main>
@@ -84,7 +85,7 @@ async function vote(s,id){
  catch{$('msg').textContent='투표하지 못했어요. 잠시 후 다시 눌러 주세요.'}}
 const inSlot=(it,s)=>s[0]=='m'?it.month==+s.slice(1):(it.categories||[]).includes(s);
 const NAMES=Object.fromEntries([...MAIN,...MONTHS]);
-let slot='daesang',unlocked=false;
+let slot='daesang',unlocked=false;const opened=new Set();
 function row(it,s,extra,pct){
  const li=el('li'),d=el('div'),title=el(/^https?:\/\//.test(it.link)?'a':'span',it.title);
  if(title.tagName=='A'){title.href=it.link;title.target='_blank';title.rel='noopener'}
@@ -117,7 +118,14 @@ async function render(quiet){
    $('msg').textContent=URL_?'10초마다 새로 고쳐져요.':'미리보기: 이 기기의 투표만 반영돼요.'}
   catch{if(me==seq)$('msg').textContent='순위를 불러오지 못했어요.'}
   return}
- list.replaceChildren(...c.slice(0,shown).map(i=>row(i,slot)));$('more').hidden=c.length<=shown}
+ const out=[],map=new Map();
+ for(const it of c.slice(0,shown)){const f=it.folder;
+  if(!f){out.push(row(it,slot));continue}
+  if(!map.has(f)){const li=el('li'),d=el('details'),ul=el('ul'),key=slot+'/'+f;li.className='folder';d.open=opened.has(key);
+   d.ontoggle=()=>d.open?opened.add(key):opened.delete(key);
+   d.append(el('summary','📁 '+f),ul);li.append(d);out.push(li);map.set(f,ul)}
+  map.get(f).append(row(it,slot))}
+ list.replaceChildren(...out);$('more').hidden=c.length<=shown}
 function pick(v){
  slot=v;shown=30;if(view=='vMine')view='vList';
  for(const b of [...$('chips').children,...$('months').children])b.classList.toggle('on',b.dataset.v==v||(b.dataset.v=='month'&&v[0]=='m'));
@@ -131,7 +139,7 @@ $('chips').firstChild.classList.add('on');
 async function enter(){
  if(!code||!valid(code)){code=newCode();set('hs-code',code)}
  $('code').textContent=code;
- try{items=URL_?await api('items?select=*&order=date.desc'):[{id:1,title:'예시 떡밥 A',date:'2026-01-01',month:1,categories:['daesang','twoshot']},{id:2,title:'예시 떡밥 B',date:'2026-02-14',month:2,categories:['daesang','reels']}];
+ try{items=URL_?await api('items?select=*&order=sort.asc,date.desc.nullslast,id.desc'):[{id:1,title:'예시 떡밥 A',date:'2026-01-01',month:1,categories:['daesang','twoshot']},{id:2,title:'예시 떡밥 B',date:'2026-02-14',month:2,categories:['daesang','reels']}];
   render()}catch{$('msg').textContent='불러오지 못했어요. 새로고침해 주세요.'}}
 $('note').textContent=URL_?'':'미리보기 모드: 예시 후보이며 투표는 이 기기에만 저장돼요.';
 $('more').onclick=()=>{shown+=30;render()};
