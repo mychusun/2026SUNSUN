@@ -1,0 +1,174 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2026 훈선 어워즈</title>
+
+<style>
+@font-face{font-family:Pixel;src:url(https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.3/NeoDunggeunmo.woff) format('woff');font-display:swap}
+:root{--main:#e7f1ff;--card:#fff;--ink:#2b446e;--sub:#667da5;--btn:#d3e4ff;--btn2:#adcafa;--line:#c9dcfa;color-scheme:light}
+*{box-sizing:border-box}body{margin:0;background:var(--main);color:var(--ink);font:16px/1.6 Pixel,monospace}
+header{text-align:center;padding:36px 16px 8px}h1,h2{font-family:Pixel,monospace;margin:0}h2{font-size:20px;margin-bottom:8px}
+main{max-width:760px;margin:auto;padding:12px}section{background:var(--card);border-radius:28px;padding:20px;box-shadow:0 6px 0 var(--line)}
+button,input,select{font:inherit;color:inherit;border:2px solid var(--line);background:#fff;border-radius:999px;padding:7px 16px}
+button{cursor:pointer;background:var(--btn);border-color:var(--btn);font-weight:400}button:hover{filter:brightness(.96)}button.on{background:var(--btn2);border-color:var(--btn2)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0;justify-content:center}select{width:100%}
+ul{list-style:none;padding:0}li{display:flex;gap:12px;align-items:center;padding:12px 16px;margin-bottom:8px;background:#f4f8ff;border-radius:18px;content-visibility:auto;contain-intrinsic-size:auto 72px}
+li div{flex:1;min-width:0;overflow-wrap:anywhere}small{color:var(--sub)}a{color:inherit}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px;text-align:center}
+.slot label{display:block;aspect-ratio:1;background:#f4f8ff;border:2px dashed var(--btn2);border-radius:20px;overflow:hidden;cursor:pointer;position:relative}
+.slot canvas{width:100%;height:100%}.slot label span{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:8px;font-weight:400}
+.slot label:focus-within{outline:3px solid var(--ink)}.slot input[type=file]{position:absolute;opacity:0;width:1px}.slot input[type=text]{width:100%;margin-top:4px;font-size:14px}
+#out img{width:100%;margin-top:12px}[hidden]{display:none}
+body{font-size:16px}h1,h2{font-weight:700}header h1{font-size:clamp(34px,9vw,52px)}header a{text-decoration:none}
+#home{background:none;box-shadow:none;display:grid;gap:16px;max-width:360px;margin:24px auto}
+#home a{display:block;text-align:center;text-decoration:none;background:#fff;border:2px solid var(--line);border-radius:28px;padding:34px 16px;font-size:26px;box-shadow:0 6px 0 var(--line)}
+#home a:hover{background:var(--btn)}#home[hidden]{display:none}
+.back{display:inline-block;margin-bottom:8px}
+body{background:#1b1e4a;font-size:17px}h1,h2{font-weight:400}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:url(data:image/png;base64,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) top center/auto 100% repeat-x;image-rendering:pixelated}
+header h1{color:#fff;font-size:clamp(28px,8vw,48px);text-shadow:4px 4px 0 #5870b8}
+section{background:#e7f1ff;border-radius:0;border:4px solid var(--ink);box-shadow:inset 0 0 0 4px #fff,8px 8px 0 #2b446e55}
+button,input,select,li,.slot label,.slot input[type=text]{border-radius:0}
+button{border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}button:active{transform:translate(3px,3px);box-shadow:none}
+input,li{border:3px solid var(--ink)}li{background:#fff}.slot label{border:3px dashed var(--ink);background:#fff}
+#home{grid-template-columns:1fr;max-width:300px;margin:18vh auto 0;background:none;border:0;box-shadow:none}
+#home a{margin:0;background:#e7f1ff;border:4px solid var(--ink);border-radius:0;box-shadow:inset 0 0 0 3px #fff,6px 6px 0 var(--ink);font-size:26px;padding:20px}
+#home a::before{content:"▶ "}#home a:active{transform:translate(6px,6px);box-shadow:inset 0 0 0 3px #fff}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr)}
+#chips{display:flex;gap:8px;overflow-x:auto;padding:2px 4px 8px 0}#chips button{flex:none}#cat{display:none}
+#chips,#months{flex-wrap:wrap;display:flex;gap:8px;overflow:visible;padding:4px 0}#months{border-top:3px dashed var(--ink);margin-top:6px;padding-top:10px}
+#months[hidden],#pick[hidden]{display:none}#head{margin-top:16px}progress{width:100%;height:12px;accent-color:#5870b8}
+</style></head><body>
+<header><h1><a href="#">2026 훈선 어워즈</a></h1></header>
+<main>
+<section id="home"><a href="#vote">투표</a><a href="#recap">연말결산</a></section>
+<section id="awards" hidden>
+ <a class="back" href="#">처음으로</a><h2>어워즈 투표</h2>
+ <p id="note"></p>
+ <p>내 이용자 코드 <b id="code"></b> <button id="copy">코드 복사</button><br><small>투표 이력 확인에 필요해요. 잃어버리면 찾을 수 없으니 저장해 두세요.</small></p>
+ <nav class="tabs"><button id="vList" class="on">투표하기</button><button id="vMine">투표 내역</button><button id="vRank">실시간 순위</button></nav>
+ <div id="pick"><div id="chips" aria-label="부문"></div><div id="months" aria-label="월별 훈선" hidden></div></div>
+ <div id="gate" hidden><p>투표 내역을 보려면 이용자 코드를 입력하세요.</p><input id="key" maxlength="10" autocomplete="off" aria-label="이용자 코드"> <button id="open">확인</button></div>
+ <h2 id="head"></h2>
+ <p id="msg" role="status"></p><ul id="list"></ul><button id="more" hidden>더 보기</button>
+</section>
+<section id="recap" hidden>
+ <a class="back" href="#">처음으로</a><h2>나의 연말결산</h2>
+ <p>칸을 눌러 사진을 넣으세요. 사진은 서버로 전송되지 않아요. 새로고침하면 사라집니다.</p>
+ <p><input id="nick" type="text" maxlength="20" placeholder="닉네임 (선택)" aria-label="닉네임"></p>
+ <h2>올해의 부문</h2><div class="grid" id="g1"></div>
+ <h2 style="margin-top:24px">월별 훈선 TOP12</h2><div class="grid" id="g2"></div>
+ <nav><button id="save" class="on">이미지로 저장</button></nav><div id="out"></div>
+</section>
+</main>
+<script>
+// Supabase 주소와 공개(publishable/anon) 키를 넣으세요. 비워 두면 미리보기 모드입니다.
+const URL_='https://xeyaaetfegmvgwhmuuyj.supabase.co', KEY='sb_publishable_PY2jy9vYIywJJbJ84NeLhg_BR3uuVPd';
+const MAIN=[['daesang','올해의 훈선 (대상)'],['first','올해의 1차'],['twoshot','올해의 투샷'],['face','올해의 얼굴합'],['reels','올해의 릴스'],['behind','올해의 비하인드'],['content','올해의 자컨'],['love','올해의 럽스타그램·럽버스·디엠']];
+const MONTHS=[...Array(12)].map((_,i)=>['m'+(i+1),(i+1)+'월 훈선']);
+const $=id=>document.getElementById(id), el=(t,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;return e};
+const get=k=>{try{return localStorage.getItem(k)}catch{return null}}, set=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+const valid=c=>/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z0-9]{10}$/.test(c);
+function newCode(){const A='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';let c='';do{c='';while(c.length<10){const n=crypto.getRandomValues(new Uint8Array(1))[0];if(n<248)c+=A[n%62]}}while(!valid(c));return c}
+let code=get('hs-code'),items=[],mine={},view='vList',shown=30,seq=0;
+
+async function api(path,body){
+ const r=await fetch(URL_+'/rest/v1/'+path,{method:body?'POST':'GET',headers:{apikey:KEY,'Content-Type':'application/json'},body:body&&JSON.stringify(body)});
+ if(!r.ok)throw Error(r.status);const t=await r.text();return t?JSON.parse(t):null}
+async function fetchMine(c){
+ if(!URL_)return JSON.parse(get('hs-v-'+c)||'{}');
+ const m={};for(const v of await api('rpc/my_votes',{p_code:c}))m[v.slot]=v.item_id;return m}
+async function vote(s,id){
+ try{if(URL_)await api('rpc/cast_vote',{p_code:code,p_slot:s,p_item:id});
+  mine[s]=id;if(!URL_)set('hs-v-'+code,JSON.stringify({...await fetchMine(code),[s]:id}));await render();$('msg').textContent='투표했어요.'}
+ catch{$('msg').textContent='투표하지 못했어요. 잠시 후 다시 눌러 주세요.'}}
+const inSlot=(it,s)=>s[0]=='m'?it.month==+s.slice(1):(it.categories||[]).includes(s);
+const NAMES=Object.fromEntries([...MAIN,...MONTHS]);
+let slot='daesang',unlocked=false;
+function row(it,s,extra,pct){
+ const li=el('li'),d=el('div'),title=el(/^https?:\/\//.test(it.link)?'a':'span',it.title);
+ if(title.tagName=='A'){title.href=it.link;title.target='_blank';title.rel='noopener'}
+ d.append(title,el('br'),el('small',[it.date,extra].filter(Boolean).join(' / ')));li.append(d);
+ if(pct==null){const b=el('button',mine[s]==it.id?'투표함':'투표');if(mine[s]==it.id)b.className='on';b.onclick=()=>vote(s,it.id);li.append(b)}
+ else{const bar=el('progress');bar.max=100;bar.value=pct;d.append(el('br'),bar);li.append(el('b',pct.toFixed(1)+'%'))}
+ return li}
+async function render(quiet){
+ const me=++seq,list=$('list'),locked=view=='vMine'&&!unlocked;
+ $('pick').hidden=view=='vMine';$('gate').hidden=!locked;$('more').hidden=true;
+ $('head').textContent=view=='vMine'?'투표 내역':NAMES[slot]+(view=='vRank'?' 순위':'');
+ if(!quiet){list.textContent='';$('msg').textContent=''}
+ if(view=='vMine'){
+  if(locked)return;
+  for(const [s,n] of [...MAIN,...MONTHS]){const it=items.find(i=>i.id==mine[s]);if(it)list.append(row(it,s,n))}
+  if(!list.children.length)$('msg').textContent='아직 투표한 떡밥이 없어요.';return}
+ const c=items.filter(i=>inSlot(i,slot));
+ if(!c.length){list.textContent='';$('msg').textContent='이 부문의 후보가 아직 없어요.';return}
+ if(view=='vRank'){
+  try{let p={};
+   if(URL_)for(const r of await api('rpc/ranking',{p_slot:slot}))p[r.item_id]=+r.pct;
+   else{const m=await fetchMine(code);if(m[slot])p[m[slot]]=100}
+   if(me!=seq)return;
+   list.replaceChildren(...c.sort((a,b)=>(p[b.id]||0)-(p[a.id]||0)).map((it,i)=>row(it,slot,(p[it.id]?(1+c.filter(x=>(p[x.id]||0)>p[it.id]).length)+'위':''),p[it.id]||0)));
+   $('msg').textContent=URL_?'10초마다 새로 고쳐져요.':'미리보기: 이 기기의 투표만 반영돼요.'}
+  catch{if(me==seq)$('msg').textContent='순위를 불러오지 못했어요.'}
+  return}
+ list.replaceChildren(...c.slice(0,shown).map(i=>row(i,slot)));$('more').hidden=c.length<=shown}
+function pick(v){
+ slot=v;shown=30;if(view=='vMine')view='vList';
+ for(const b of [...$('chips').children,...$('months').children])b.classList.toggle('on',b.dataset.v==v||(b.dataset.v=='month'&&v[0]=='m'));
+ tabs();render();$('head').scrollIntoView({behavior:'smooth'})}
+const tabs=()=>{for(const x of ['vList','vMine','vRank'])$(x).classList.toggle('on',x==view)};
+function chip(box,v,n,fn){const b=el('button',n);b.dataset.v=v;b.onclick=fn;$(box).append(b)}
+for(const [v,n] of MAIN)chip('chips',v,n.replace('올해의 ',''),()=>{$('months').hidden=true;pick(v)});
+chip('chips','month','월별 훈선 TOP12',()=>{$('months').hidden=!$('months').hidden});
+for(const [v,n] of MONTHS)chip('months',v,n.replace(' 훈선',''),()=>pick(v));
+$('chips').firstChild.classList.add('on');
+async function enter(){
+ if(!code||!valid(code)){code=newCode();set('hs-code',code)}
+ $('code').textContent=code;
+ try{items=URL_?await api('items?select=*&order=date.desc'):[{id:1,title:'예시 떡밥 A',date:'2026-01-01',month:1,categories:['daesang','twoshot']},{id:2,title:'예시 떡밥 B',date:'2026-02-14',month:2,categories:['daesang','reels']}];
+  render()}catch{$('msg').textContent='불러오지 못했어요. 새로고침해 주세요.'}}
+$('note').textContent=URL_?'':'미리보기 모드: 예시 후보이며 투표는 이 기기에만 저장돼요.';
+$('more').onclick=()=>{shown+=30;render()};
+for(const id of ['vList','vMine','vRank'])$(id).onclick=()=>{view=id;tabs();render()};
+$('copy').onclick=()=>navigator.clipboard.writeText(code).then(()=>$('msg').textContent='코드를 복사했어요.',()=>$('msg').textContent='코드를 길게 눌러 복사해 주세요.');
+$('open').onclick=async()=>{const c=$('key').value.trim();
+ if(!valid(c)){$('msg').textContent='영문자와 숫자가 섞인 10자 코드를 입력해 주세요.';return}
+ try{const m=await fetchMine(c);
+  if(c!=code&&!Object.keys(m).length){$('msg').textContent='이 코드의 투표 내역이 없어요. 대소문자를 확인해 주세요.';return}
+  code=c;set('hs-code',c);$('code').textContent=c;mine=m;unlocked=true;$('key').value='';render()}
+ catch{$('msg').textContent='불러오지 못했어요. 다시 시도해 주세요.'}};
+setInterval(()=>{if(view=='vRank'&&location.hash=='#vote'&&!document.hidden)render(true)},10000);
+let entered=false;
+function route(){const h=location.hash;
+ $('home').hidden=h=='#vote'||h=='#recap';$('awards').hidden=h!='#vote';$('recap').hidden=h!='#recap';
+ if(h=='#vote'&&!entered){entered=true;enter()}scrollTo(0,0)}
+addEventListener('hashchange',route);
+const slots=[];
+function addSlot(name,grid){
+ const box=el('div'),lab=el('label'),cv=el('canvas'),hint=el('span',name),f=el('input'),cap=el('input');
+ box.className='slot';cv.width=cv.height=600;f.type='file';f.accept='image/*';cap.type='text';cap.maxLength=30;cap.placeholder='떡밥 이름';cap.setAttribute('aria-label',name+' 떡밥 이름');
+ const s={name,cv,cap,filled:false};slots.push(s);
+ f.onchange=async()=>{const file=f.files[0];if(!file)return;
+  const img=new Image(),u=URL.createObjectURL(file);img.src=u;
+  try{await img.decode()}catch{alert('이 사진은 열 수 없어요. JPG나 PNG로 넣어 주세요.');return}
+  const m=Math.min(img.width,img.height);cv.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,600,600);
+  URL.revokeObjectURL(u);s.filled=true;hint.hidden=true};
+ lab.append(cv,hint,f);box.append(lab,el('small',name),cap);$(grid).append(box)}
+MAIN.forEach(x=>addSlot(x[1],'g1'));MONTHS.forEach(x=>addSlot(x[1],'g2'));
+$('save').onclick=async()=>{
+ const F="Pixel,monospace",H=F;
+ await Promise.all([document.fonts.load("56px Pixel"),document.fonts.load("26px Pixel")]).catch(()=>{});
+ const c=el('canvas');c.width=1600;c.height=2200;const g=c.getContext('2d');
+ const bg=new Image();bg.src=getComputedStyle(document.body,'::before').backgroundImage.slice(5,-2);await bg.decode();
+ g.imageSmoothingEnabled=false;g.drawImage(bg,0,0,1600,2200);g.imageSmoothingEnabled=true;
+ const box=(x,y,w,h,col)=>{g.fillStyle=col;g.beginPath();g.rect(x,y,w,h);g.fill()};
+ box(250,35,1100,105,'#fff');g.fillStyle='#2b446e';g.textAlign='center';
+ g.font='56px '+H;g.fillText(($('nick').value?$('nick').value+'의 ':'')+'2026 훈선 연말결산',800,108,1040);
+ slots.forEach((s,i)=>{const x=40+(i%4)*385,y=170+Math.floor(i/4)*400;
+  box(x,y,365,385,'#fff');if(s.filled)g.drawImage(s.cv,0,45,600,510,x+12,y+12,341,290);else box(x+12,y+12,341,290,'#f4f8ff');
+  g.fillStyle='#2b446e';g.font='26px '+F;g.fillText(s.name,x+182,y+336,345);
+  g.font='22px '+F;g.fillText(s.cap.value,x+182,y+368,345)});
+ const data=c.toDataURL('image/png'),img=el('img'),a=el('a','이미지 내려받기');img.src=data;img.alt='완성한 연말결산';a.href=data;a.download='2026-hunsun.png';
+ $('out').replaceChildren(el('p','내려받기가 안 되면 아래 이미지를 길게 눌러 저장하세요.'),a,img);a.click()};
+route();
+</script></body></html>

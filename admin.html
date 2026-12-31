@@ -1,0 +1,61 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>훈선 어워즈 관리자</title>
+<style>
+@font-face{font-family:Pixel;src:url(https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.3/NeoDunggeunmo.woff) format('woff');font-display:swap}
+body{margin:0;background:#e7f1ff;color:#2b446e;font:16px/1.6 Pixel,monospace}main{max-width:640px;margin:auto;padding:16px}
+input,button{font:inherit;color:inherit;border:3px solid #2b446e;background:#fff;padding:8px 10px;box-sizing:border-box}
+input:not([type=checkbox]){width:100%;margin-bottom:8px}button{cursor:pointer;background:#cfe2ff;box-shadow:3px 3px 0 #2b446e;margin:4px 4px 4px 0}
+fieldset{border:3px solid #2b446e;margin:0 0 8px}fieldset label{display:inline-block;margin-right:12px}
+li{background:#fff;border:3px solid #2b446e;padding:8px;margin-bottom:8px;overflow-wrap:anywhere}ul{list-style:none;padding:0}[hidden]{display:none}
+</style></head><body><main>
+<h1>관리자</h1><p id="msg" role="status"></p>
+<form id="login"><label>이메일<input id="email" type="email" required autocomplete="username"></label><label>비밀번호<input id="pw" type="password" required autocomplete="current-password"></label><button>로그인</button></form>
+<div id="app" hidden>
+<form id="edit"><h2 id="mode">새 떡밥 추가</h2>
+<label>떡밥 이름<input id="title" required maxlength="100"></label>
+<label>날짜<input id="date" type="date"></label>
+<label>링크 (선택)<input id="link" type="url" placeholder="https://"></label>
+<label>월별 훈선에 넣을 달 (선택, 1~12)<input id="month" type="number" min="1" max="12"></label>
+<fieldset id="cats"><legend>부문</legend></fieldset>
+<button>저장</button><button type="button" id="cancel">새로 작성</button></form>
+<h2>떡밥 목록</h2><input id="q" placeholder="이름으로 찾기" aria-label="이름으로 찾기"><ul id="list"></ul>
+</div></main>
+<script>
+// index.html과 같은 주소·공개 키를 넣으세요.
+const URL_='https://xeyaaetfegmvgwhmuuyj.supabase.co', KEY='sb_publishable_PY2jy9vYIywJJbJ84NeLhg_BR3uuVPd';
+const CATS={daesang:'대상',first:'1차',twoshot:'투샷',face:'얼굴합',reels:'릴스',behind:'비하인드',content:'자컨',love:'럽스타·럽버스·디엠'};
+const $=id=>document.getElementById(id), el=(t,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;return e};
+let token='',items=[],editing=null;
+for(const [v,n] of Object.entries(CATS)){const l=el('label'),c=el('input');c.type='checkbox';c.value=v;l.append(c,' '+n);$('cats').append(l)}
+const boxes=()=>[...$('cats').querySelectorAll('input')];
+const say=t=>{$('msg').textContent=t;scrollTo(0,0)};
+function show(on){$('login').hidden=on;$('app').hidden=!on}
+async function api(path,method='GET',body){
+ const r=await fetch(URL_+path,{method,headers:{apikey:KEY,'Content-Type':'application/json',Prefer:'return=representation',...(token&&{Authorization:'Bearer '+token})},body:body&&JSON.stringify(body)});
+ if(r.status==401&&token){token='';show(false);throw Error('로그인이 만료됐어요. 다시 로그인해 주세요.')}
+ if(!r.ok)throw Error('요청에 실패했어요 ('+r.status+')');return r.json()}
+async function load(){items=await api('/rest/v1/items?select=*&order=date.desc.nullslast,id.desc');draw()}
+function reset(){editing=null;$('edit').reset();$('mode').textContent='새 떡밥 추가'}
+function draw(){
+ const q=$('q').value.toLowerCase();$('list').replaceChildren(...items.filter(i=>i.title.toLowerCase().includes(q)).map(it=>{
+  const li=el('li'),e=el('button','수정'),d=el('button','삭제');
+  li.append(el('b',it.title),el('div',[it.date,it.month&&it.month+'월',(it.categories||[]).map(c=>CATS[c]||c).join(', ')].filter(Boolean).join(' / ')),e,d);
+  e.onclick=()=>{editing=it;$('mode').textContent='떡밥 수정';for(const k of ['title','date','link','month'])$(k).value=it[k]??'';boxes().forEach(b=>b.checked=(it.categories||[]).includes(b.value));$('mode').scrollIntoView()};
+  d.onclick=async()=>{if(!confirm(`"${it.title}"을(를) 삭제할까요? 받은 표도 함께 삭제돼요.`))return;
+   try{if(!(await api('/rest/v1/items?id=eq.'+it.id,'DELETE')).length)throw Error('관리자 권한이 없어요.');if(editing?.id==it.id)reset();await load();say('삭제했어요.')}catch(x){say(x.message)}};
+  return li}))}
+$('login').onsubmit=async e=>{e.preventDefault();
+ if(!URL_){say('admin.html에 URL_과 KEY를 먼저 넣어 주세요.');return}
+ try{token=(await api('/auth/v1/token?grant_type=password','POST',{email:$('email').value,password:$('pw').value})).access_token;
+  if(await api('/rest/v1/rpc/is_admin','POST',{})!==true){token='';say('관리자 계정이 아니에요.');return}
+  $('pw').value='';show(true);say('로그인했어요.');await load()}
+ catch{token='';say('로그인하지 못했어요. 이메일, 비밀번호, 설정을 확인해 주세요.')}};
+$('edit').onsubmit=async e=>{e.preventDefault();
+ const row={title:$('title').value.trim(),date:$('date').value||null,link:$('link').value.trim()||null,month:+$('month').value||null,categories:boxes().filter(b=>b.checked).map(b=>b.value)};
+ if(!row.title){say('떡밥 이름을 입력해 주세요.');return}
+ if(row.link&&!/^https?:\/\//.test(row.link)){say('링크는 http:// 또는 https://로 시작해야 해요.');return}
+ if(editing&&((editing.month&&editing.month!=row.month)||(editing.categories||[]).some(c=>!row.categories.includes(c)))&&!confirm('빼거나 바꾼 부문·월의 표는 삭제돼요. 저장할까요?'))return;
+ try{const r=await api('/rest/v1/items'+(editing?'?id=eq.'+editing.id:''),editing?'PATCH':'POST',row);
+  if(!r.length)throw Error('저장되지 않았어요. 권한을 확인해 주세요.');reset();await load();say('저장했어요.')}catch(x){say(x.message)}};
+$('cancel').onclick=reset;$('q').oninput=draw;
+</script></body></html>
