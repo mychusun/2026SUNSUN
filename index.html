@@ -37,6 +37,7 @@ input,li{border:3px solid var(--ink)}li{background:#fff}.slot label{border:3px d
 #chips{display:flex;gap:8px;overflow-x:auto;padding:2px 4px 8px 0}#chips button{flex:none}#cat{display:none}
 #chips,#months{flex-wrap:wrap;display:flex;gap:8px;overflow:visible;padding:4px 0}#months{border-top:3px dashed var(--ink);margin-top:6px;padding-top:10px}
 #months[hidden],#pick[hidden]{display:none}#head{margin-top:16px}progress{width:100%;height:12px;accent-color:#5870b8}
+li{flex-wrap:wrap;content-visibility:visible}.media{width:100%;max-height:360px;object-fit:contain;background:#e7f1ff}
 </style></head><body>
 <header><h1><a href="#">2026 훈선 어워즈</a></h1></header>
 <main>
@@ -87,11 +88,16 @@ let slot='daesang',unlocked=false;
 function row(it,s,extra,pct){
  const li=el('li'),d=el('div'),title=el(/^https?:\/\//.test(it.link)?'a':'span',it.title);
  if(title.tagName=='A'){title.href=it.link;title.target='_blank';title.rel='noopener'}
- d.append(title,el('br'),el('small',[it.date,extra].filter(Boolean).join(' / ')));li.append(d);
+ d.append(title,el('br'),el('small',[it.date,extra].filter(Boolean).join(' / ')));
+ if(/^https:\/\//.test(it.media)){const v=/\.(mp4|webm|mov)$/.test(it.media),m=el(v?'video':'img');m.className='media';
+  if(v){m.controls=true;m.playsInline=true;m.preload='metadata';m.src=it.media+'#t=0.1'}else{m.loading='lazy';m.alt=it.title;m.src=it.media}
+  li.append(m)}
+ li.append(d);
  if(pct==null){const b=el('button',mine[s]==it.id?'투표함':'투표');if(mine[s]==it.id)b.className='on';b.onclick=()=>vote(s,it.id);li.append(b)}
  else{const bar=el('progress');bar.max=100;bar.value=pct;d.append(el('br'),bar);li.append(el('b',pct.toFixed(1)+'%'))}
  return li}
 async function render(quiet){
+ if(quiet&&[...$('list').querySelectorAll('video')].some(v=>!v.paused))return;
  const me=++seq,list=$('list'),locked=view=='vMine'&&!unlocked;
  $('pick').hidden=view=='vMine';$('gate').hidden=!locked;$('more').hidden=true;
  $('head').textContent=view=='vMine'?'투표 내역':NAMES[slot]+(view=='vRank'?' 순위':'');
