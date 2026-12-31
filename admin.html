@@ -97,7 +97,6 @@ $('edit').onsubmit=async e=>{e.preventDefault();
  const row={description:$('description').value.trim()||null,folders:[...new Set([...picked(),$('newf').value.trim()].filter(Boolean))],title:$('title').value.trim(),date:$('date').value||null,link:$('link').value.trim()||null,month:+$('month').value||null,categories:boxes().filter(b=>b.checked).map(b=>b.value)};
  if(!row.title){say('떡밥 이름을 입력해 주세요.');return}
  if(row.link&&!/^https?:\/\//.test(row.link)){say('링크는 http:// 또는 https://로 시작해야 해요.');return}
- if(editing&&((editing.month&&editing.month!=row.month)||(editing.categories||[]).some(c=>!row.categories.includes(c)))&&!confirm('빼거나 바꾼 부문·월의 표는 삭제돼요. 저장할까요?'))return;
  const f=$('file').files[0];
  if(!f&&!editing?.media){say('사진이나 동영상을 첨부해 주세요.');return}
  const btn=e.submitter;btn.disabled=true;say('저장하는 중이에요...');let added;
