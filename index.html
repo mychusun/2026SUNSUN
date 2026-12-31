@@ -42,6 +42,7 @@ li.folder{display:block}.folder details{width:100%}.folder summary{cursor:pointe
 .menu{display:grid;gap:16px;max-width:380px;margin:0 auto}.menu[hidden]{display:none}
 .menu>button,.menu>a:not(.back),.go{display:block;text-align:center;text-decoration:none;background:#fff;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:18px 10px;font-size:20px}
 .menu small{display:block;font-size:15px}
+.desc{margin:4px 0;white-space:pre-line;font-size:15px}
 </style></head><body>
 <header><h1><a href="#">2026 훈선 어워즈</a></h1></header>
 <main>
@@ -108,7 +109,8 @@ function blocks(list){const map=new Map();
 function row(it,s,extra,pct,readonly){
  const li=el('li'),d=el('div'),title=el(/^https?:\/\//.test(it.link)?'a':'span',it.title);
  if(title.tagName=='A'){title.href=it.link;title.target='_blank';title.rel='noopener'}
- d.append(title,el('br'),el('small',[it.date,extra].filter(Boolean).join(' / ')));
+ d.append(title,el('br'));if(it.description){const p=el('p',it.description);p.className='desc';d.append(p)}
+ d.append(el('small',[it.date,extra].filter(Boolean).join(' / ')));
  if(/^https:\/\//.test(it.media)){const v=/\.(mp4|webm|mov)$/.test(it.media),m=el(v?'video':'img');m.className='media';
   if(v){m.controls=true;m.playsInline=true;m.preload='metadata';m.src=it.media+'#t=0.1'}else{m.loading='lazy';m.alt=it.title;m.src=it.media}
   li.append(m)}

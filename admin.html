@@ -3,7 +3,7 @@
 <style>
 @font-face{font-family:Pixel;src:url(https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.3/NeoDunggeunmo.woff) format('woff');font-display:swap}
 body{margin:0;background:#e7f1ff;color:#2b446e;font:16px/1.6 Pixel,monospace}main{max-width:640px;margin:auto;padding:16px}
-input,button{font:inherit;color:inherit;border:3px solid #2b446e;background:#fff;padding:8px 10px;box-sizing:border-box}
+textarea{width:100%;margin-bottom:8px;resize:vertical}input,button,textarea{font:inherit;color:inherit;border:3px solid #2b446e;background:#fff;padding:8px 10px;box-sizing:border-box}
 input:not([type=checkbox]){width:100%;margin-bottom:8px}button{cursor:pointer;background:#cfe2ff;box-shadow:3px 3px 0 #2b446e;margin:4px 4px 4px 0}
 fieldset{border:3px solid #2b446e;margin:0 0 8px}fieldset label{display:inline-block;margin-right:12px}
 li{background:#fff;border:3px solid #2b446e;padding:8px;margin-bottom:8px;overflow-wrap:anywhere}ul{list-style:none;padding:0}.folder{background:#cfe2ff}.folder ul{margin:8px 0 0}button:disabled{opacity:.4;cursor:default}#msg{position:sticky;top:0;background:#e7f1ff}[hidden]{display:none}
@@ -13,6 +13,7 @@ li{background:#fff;border:3px solid #2b446e;padding:8px;margin-bottom:8px;overfl
 <div id="app" hidden>
 <form id="edit"><h2 id="mode">새 떡밥 추가</h2>
 <label>떡밥 이름<input id="title" required maxlength="100"></label>
+<label>떡밥 설명 (선택)<textarea id="description" rows="3" maxlength="500"></textarea></label>
 <label>날짜<input id="date" type="date"></label>
 <label>링크 (선택)<input id="link" type="url" placeholder="https://"></label>
 <label>월별 훈선에 넣을 달 (선택, 1~12)<input id="month" type="number" min="1" max="12"></label>
@@ -75,7 +76,7 @@ function arrows(arr,i,all){return [['▲',-1,'위로'],['▼',1,'아래로']].ma
 function entry(it,arr,i,all){
  const li=el('li'),e=el('button','수정'),d=el('button','삭제');
  li.append(el('b',it.title),el('div',[it.date,it.month&&it.month+'월',(it.categories||[]).map(c=>CATS[c]||c).join(', ')].filter(Boolean).join(' / ')),...arrows(arr,i,all),e,d);
-  e.onclick=()=>{editing=it;$('mode').textContent='떡밥 수정';folderBoxes(it.folders||[]);$('newf').value='';$('file').value='';$('cur').textContent=it.media?'첨부 파일 있음 (바꿀 때만 새로 선택)':'첨부 파일이 없어요. 선택해 주세요.';for(const k of ['title','date','link','month'])$(k).value=it[k]??'';boxes().forEach(b=>b.checked=(it.categories||[]).includes(b.value));$('mode').scrollIntoView()};
+  e.onclick=()=>{editing=it;$('mode').textContent='떡밥 수정';folderBoxes(it.folders||[]);$('newf').value='';$('file').value='';$('cur').textContent=it.media?'첨부 파일 있음 (바꿀 때만 새로 선택)':'첨부 파일이 없어요. 선택해 주세요.';for(const k of ['title','description','date','link','month'])$(k).value=it[k]??'';boxes().forEach(b=>b.checked=(it.categories||[]).includes(b.value));$('mode').scrollIntoView()};
   d.onclick=async()=>{if(!confirm(`"${it.title}"을(를) 삭제할까요? 받은 표도 함께 삭제돼요.`))return;
    try{if(!(await api('/rest/v1/items?id=eq.'+it.id,'DELETE')).length)throw Error('관리자 권한이 없어요.');await drop(it.media);if(editing?.id==it.id)reset();await load();say('삭제했어요.')}catch(x){say(x.message)}};
  return li}
@@ -93,7 +94,7 @@ $('login').onsubmit=async e=>{e.preventDefault();
   $('pw').value='';show(true);say('로그인했어요.');await load()}
  catch{token='';say('로그인하지 못했어요. 이메일, 비밀번호, 설정을 확인해 주세요.')}};
 $('edit').onsubmit=async e=>{e.preventDefault();
- const row={folders:[...new Set([...picked(),$('newf').value.trim()].filter(Boolean))],title:$('title').value.trim(),date:$('date').value||null,link:$('link').value.trim()||null,month:+$('month').value||null,categories:boxes().filter(b=>b.checked).map(b=>b.value)};
+ const row={description:$('description').value.trim()||null,folders:[...new Set([...picked(),$('newf').value.trim()].filter(Boolean))],title:$('title').value.trim(),date:$('date').value||null,link:$('link').value.trim()||null,month:+$('month').value||null,categories:boxes().filter(b=>b.checked).map(b=>b.value)};
  if(!row.title){say('떡밥 이름을 입력해 주세요.');return}
  if(row.link&&!/^https?:\/\//.test(row.link)){say('링크는 http:// 또는 https://로 시작해야 해요.');return}
  if(editing&&((editing.month&&editing.month!=row.month)||(editing.categories||[]).some(c=>!row.categories.includes(c)))&&!confirm('빼거나 바꾼 부문·월의 표는 삭제돼요. 저장할까요?'))return;
