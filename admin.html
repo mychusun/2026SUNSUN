@@ -11,6 +11,9 @@ li{background:#fff;border:3px solid #2b446e;padding:8px;margin-bottom:8px;overfl
 <h1>관리자</h1><p id="msg" role="status"></p>
 <form id="login"><label>이메일<input id="email" type="email" required autocomplete="username"></label><label>비밀번호<input id="pw" type="password" required autocomplete="current-password"></label><button>로그인</button></form>
 <div id="app" hidden>
+<form id="period"><h2>투표 기간</h2>
+<label>시작<input id="from" type="datetime-local"></label><label>마감<input id="to" type="datetime-local"></label>
+<button>기간 저장</button><p id="pstate"></p></form>
 <form id="edit"><h2 id="mode">새 떡밥 추가</h2>
 <label>떡밥 이름<input id="title" required maxlength="100"></label>
 <label>떡밥 설명 (선택)<textarea id="description" rows="3" maxlength="500"></textarea></label>
@@ -91,7 +94,7 @@ $('login').onsubmit=async e=>{e.preventDefault();
  if(!URL_){say('admin.html에 URL_과 KEY를 먼저 넣어 주세요.');return}
  try{token=(await api('/auth/v1/token?grant_type=password','POST',{email:$('email').value,password:$('pw').value})).access_token;
   if(await api('/rest/v1/rpc/is_admin','POST',{})!==true){token='';say('관리자 계정이 아니에요.');return}
-  $('pw').value='';show(true);say('로그인했어요.');await load()}
+  $('pw').value='';show(true);say('로그인했어요.');await loadPeriod();await load()}
  catch{token='';say('로그인하지 못했어요. 이메일, 비밀번호, 설정을 확인해 주세요.')}};
 $('edit').onsubmit=async e=>{e.preventDefault();
  const row={description:$('description').value.trim()||null,folders:[...new Set([...picked(),$('newf').value.trim()].filter(Boolean))],title:$('title').value.trim(),date:$('date').value||null,link:$('link').value.trim()||null,month:+$('month').value||null,categories:boxes().filter(b=>b.checked).map(b=>b.value)};
@@ -102,5 +105,15 @@ $('edit').onsubmit=async e=>{e.preventDefault();
  const btn=e.submitter;btn.disabled=true;say('저장하는 중이에요...');let added;
  try{if(f)row.media=added=await upload(f);const old=editing?.media;const r=await api('/rest/v1/items'+(editing?'?id=eq.'+editing.id:''),editing?'PATCH':'POST',row);
   if(!r.length)throw Error('저장되지 않았어요. 권한을 확인해 주세요.');if(added){added=null;await drop(old)}reset();await load();say('저장했어요.')}catch(x){await drop(added);say(x.message)}finally{btn.disabled=false}};
+const toLocal=v=>v?new Date(new Date(v)-new Date(v).getTimezoneOffset()*60000).toISOString().slice(0,16):'';
+async function loadPeriod(){
+ try{const p=(await api('/rest/v1/period?select=*'))[0];$('from').value=toLocal(p.starts_at);$('to').value=toLocal(p.ends_at);
+  $('pstate').textContent=!p.starts_at||!p.ends_at?'기간 미설정: 지금 투표는 테스트 표예요.':new Date()<new Date(p.starts_at)?'투표 시작 전':new Date()<new Date(p.ends_at)?'투표 진행 중':'투표 마감'}
+ catch{$('pstate').textContent='기간을 불러오지 못했어요. period.sql을 실행해 주세요.'}}
+$('period').onsubmit=async e=>{e.preventDefault();
+ const a=$('from').value,b=$('to').value;
+ if(!a||!b||new Date(a)>=new Date(b)){say('시작과 마감을 모두 넣고, 마감이 시작보다 뒤가 되게 해 주세요.');return}
+ if(!confirm('투표 기간을 저장할까요? 시작 시각 전의 표는 집계에서 빠져요.'))return;
+ try{if(!(await api('/rest/v1/period?id=eq.1','PATCH',{starts_at:new Date(a).toISOString(),ends_at:new Date(b).toISOString()})).length)throw Error('저장되지 않았어요.');await loadPeriod();say('투표 기간을 저장했어요.')}catch(x){say(x.message)}};
 $('cancel').onclick=reset;$('q').oninput=draw;
 </script></body></html>

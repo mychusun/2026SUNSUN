@@ -94,7 +94,7 @@ async function fetchMine(c){
 async function vote(s,id){
  try{if(URL_)await api('rpc/cast_vote',{p_code:code,p_slot:s,p_item:id});
   mine[s]=id;if(!URL_)set('hs-v-'+code,JSON.stringify({...await fetchMine(code),[s]:id}));await render();$('msg').textContent='투표했어요.'}
- catch{$('msg').textContent='투표하지 못했어요. 잠시 후 다시 눌러 주세요.'}}
+ catch{if((await status()).phase=='closed'){route();return}$('msg').textContent='투표하지 못했어요. 잠시 후 다시 눌러 주세요.'}}
 const inSlot=(it,s)=>s[0]=='m'?it.month==+s.slice(1):(it.categories||[]).includes(s);
 const NAMES=Object.fromEntries([...MAIN,...MONTHS]);
 let slot='daesang',past=null;const opened=new Set();let layout={};
@@ -129,13 +129,14 @@ async function render(quiet){
  if(quiet&&[...$('list').querySelectorAll('video')].some(v=>!v.paused))return;
  const me=++seq,list=$('list'),picking=view=='ballot'||view=='rank';
  $('pick').hidden=!picking;$('more').hidden=true;marks();
- $('head').textContent=picking?NAMES[slot]+(view=='rank'?' 현황':''):'';
+ $('head').textContent=picking?NAMES[slot]+(view=='rank'?(phase=='closed'?' 최종 결과':' 현황'):''):'';
  if(!quiet){list.textContent='';$('msg').textContent=''}
  if(view=='history'){
   if(!past)return;
   for(const [s,n] of [...MAIN,...MONTHS]){const it=items.find(i=>i.id==past[s]);if(it)list.append(row(it,s,n,null,true))}
   if(!list.children.length)$('msg').textContent='이 코드의 투표 기록이 없어요. 대소문자를 확인해 주세요.';return}
  if(!picking)return;
+ if(view=='rank'&&phase=='before'){list.textContent='';$('msg').textContent='투표 시작 전이라 아직 집계하지 않아요.';return}
  const c=items.filter(i=>inSlot(i,slot));
  if(!c.length){list.textContent='';$('msg').textContent='이 부문의 후보가 아직 없어요.';return}
  if(view=='rank'){
@@ -144,7 +145,7 @@ async function render(quiet){
    else{const m=code?await fetchMine(code):{};if(m[slot])p[m[slot]]=100}
    if(me!=seq)return;
    list.replaceChildren(...c.sort((a,b)=>(p[b.id]||0)-(p[a.id]||0)).map((it,i)=>row(it,slot,(p[it.id]?(1+c.filter(x=>(p[x.id]||0)>p[it.id]).length)+'위':''),p[it.id]||0)));
-   $('msg').textContent=URL_?'10초마다 새로 고쳐져요.':'미리보기: 이 기기의 투표만 반영돼요.'}
+   $('msg').textContent=URL_?(phase=='closed'?'투표가 마감됐어요.':'10분마다 새로 고쳐져요.'):'미리보기: 이 기기의 투표만 반영돼요.'}
   catch{if(me==seq)$('msg').textContent='순위를 불러오지 못했어요.'}
   return}
  const bs=blocks(c);
@@ -169,7 +170,11 @@ async function load(){
  try{items=URL_?await api('items?select=*&order=sort.asc,date.desc.nullslast,id.desc'):[{id:1,title:'예시 떡밥 A',date:'2026-01-01',month:1,categories:['daesang','twoshot']},{id:2,title:'예시 떡밥 B',date:'2026-02-14',month:2,categories:['daesang','reels']}];
   if(URL_)try{layout=(await api('layout?select=data'))[0]?.data||{}}catch{}
   if(me==seq)render()}catch{if(me==seq)$('msg').textContent='불러오지 못했어요. 새로고침해 주세요.'}}
-$('note').textContent=URL_?'':'미리보기 모드: 예시 후보이며 투표는 이 기기에만 저장돼요.';
+let phase='open',period={},nav=0;
+async function status(){
+ if(URL_)try{period=await api('rpc/vote_status',{});phase=period.phase}catch{}
+ return period.phase?period:{phase}}
+const when=v=>new Date(v).toLocaleString('ko-KR',{dateStyle:'long',timeStyle:'short'});
 $('more').onclick=()=>{shown+=30;render()};
 $('copy').onclick=()=>navigator.clipboard.writeText(code).then(()=>$('msg').textContent='코드를 복사했어요.',()=>$('msg').textContent='코드를 길게 눌러 복사해 주세요.');
 $('first').onclick=()=>{
@@ -182,13 +187,18 @@ $('gate').onsubmit=async e=>{e.preventDefault();const c=$('key').value.trim(),at
   if(!Object.keys(m).length&&!confirm('이 코드의 투표 기록이 아직 없어요. 대소문자가 맞다면 [확인]을 눌러 주세요.'))return;
   code=c;mine=m;set('hs-code',c);location.hash='#ballot'}
  catch{$('msg').textContent='불러오지 못했어요. 다시 시도해 주세요.'}};
-setInterval(()=>{if(view=='rank'&&!document.hidden)render(true)},10000);
+setInterval(async()=>{if(!view||document.hidden)return;const was=phase;await status();if(phase!=was)route();else if(view=='rank')render(true)},600000);
 const TITLES={new:'이용자 코드 받기',continue:'기존 투표 이어서 하기',ballot:'어워즈 투표',history:'투표 이력',rank:'실시간 투표 현황'};
-function route(){const h=location.hash.slice(1);
+async function route(){let h=location.hash.slice(1);const me=++nav,voting=h=='vote'||!!TITLES[h];
+ if(voting){view='';seq++;for(const id of ['home','menu','awards','recap'])$(id).hidden=true;await status();if(me!=nav)return}
+ if(voting&&phase=='closed'&&h!='rank'){location.replace('#rank');return}
  if((h=='new'||h=='ballot')&&!code){location.replace(h=='new'?'#vote':'#continue');return}
  view=TITLES[h]?h:'';past=null;seq++;
  $('home').hidden=h=='vote'||h=='recap'||!!view;$('menu').hidden=h!='vote';$('awards').hidden=!view;$('recap').hidden=h!='recap';
- $('title').textContent=TITLES[view]||'';$('codebox').hidden=view!='new'&&view!='ballot';$('start').hidden=view!='new';
+ const closed=view&&phase=='closed',back=document.querySelector('#awards .back');
+ back.href=closed?'#':'#vote';back.textContent=closed?'처음으로':'투표 메뉴로';
+ $('title').textContent=closed?'최종 결과':TITLES[view]||'';
+ $('note').textContent=!URL_?'미리보기 모드: 예시 후보이며 투표는 이 기기에만 저장돼요.':!view||closed?'':phase=='before'?(period.starts_at?when(period.starts_at)+'에 투표가 시작돼요. ':'투표 시작 전이에요. ')+'지금 한 투표는 테스트용이라 집계되지 않아요.':period.ends_at?'투표 마감: '+when(period.ends_at):'';$('codebox').hidden=view!='new'&&view!='ballot';$('start').hidden=view!='new';
  $('gate').hidden=view!='continue'&&view!='history';$('key').value='';$('code').textContent=code||'';
  $('pick').hidden=true;$('months').hidden=!(slot[0]=='m');$('list').textContent='';$('msg').textContent='';$('head').textContent='';$('done').textContent='';$('more').hidden=true;
  if(view=='ballot'||view=='rank')load();
