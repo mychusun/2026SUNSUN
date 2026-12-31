@@ -39,17 +39,28 @@ input,li{border:3px solid var(--ink)}li{background:#fff}.slot label{border:3px d
 #months[hidden],#pick[hidden]{display:none}#head{margin-top:16px}progress{width:100%;height:12px;accent-color:#5870b8}
 li{flex-wrap:wrap;content-visibility:visible}.media{width:100%;max-height:360px;object-fit:contain;background:#e7f1ff}
 li.folder{display:block}.folder details{width:100%}.folder summary{cursor:pointer;font-size:19px}.folder ul{margin:10px 0 0}
+.menu{display:grid;gap:16px;max-width:380px;margin:0 auto}.menu[hidden]{display:none}
+.menu>button,.menu>a:not(.back),.go{display:block;text-align:center;text-decoration:none;background:#fff;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:18px 10px;font-size:20px}
+.menu small{display:block;font-size:15px}
 </style></head><body>
 <header><h1><a href="#">2026 훈선 어워즈</a></h1></header>
 <main>
 <section id="home"><a href="#vote">투표</a><a href="#recap">연말결산</a></section>
+<section id="menu" class="menu" hidden>
+ <a class="back" href="#">처음으로</a>
+ <button id="first">처음인가요?<small>이용자 코드 받기</small></button>
+ <a href="#continue">기존 투표 이어서 하기</a>
+ <a href="#history">투표 이력</a>
+ <a href="#rank">실시간 투표 현황</a>
+</section>
 <section id="awards" hidden>
- <a class="back" href="#">처음으로</a><h2>어워즈 투표</h2>
+ <a class="back" href="#vote">투표 메뉴로</a><h2 id="title"></h2>
  <p id="note"></p>
- <p>내 이용자 코드 <b id="code"></b> <button id="copy">코드 복사</button><br><small>투표 이력 확인에 필요해요. 잃어버리면 찾을 수 없으니 저장해 두세요.</small></p>
- <nav class="tabs"><button id="vList" class="on">투표하기</button><button id="vMine">투표 내역</button><button id="vRank">실시간 순위</button></nav>
- <div id="pick"><div id="chips" aria-label="부문"></div><div id="months" aria-label="월별 훈선" hidden></div></div>
- <div id="gate" hidden><p>투표 내역을 보려면 이용자 코드를 입력하세요.</p><input id="key" maxlength="10" autocomplete="off" aria-label="이용자 코드"> <button id="open">확인</button></div>
+ <div id="codebox" hidden><p>내 이용자 코드 <b id="code"></b> <button id="copy">코드 복사</button><br><small>이어서 투표하거나 이력을 볼 때 필요해요. 잃어버리면 찾을 수 없으니 저장해 두세요.</small></p></div>
+ <p id="start" hidden><a class="go" href="#ballot">▶ 투표 시작하기</a></p>
+ <form id="gate" hidden><p>이용자 코드를 입력하세요.</p><input id="key" maxlength="10" autocomplete="off" autocapitalize="off" aria-label="이용자 코드"> <button>확인</button></form>
+ <p id="done"></p>
+ <div id="pick" hidden><div id="chips" aria-label="부문"></div><div id="months" aria-label="월별 훈선" hidden></div></div>
  <h2 id="head"></h2>
  <p id="msg" role="status"></p><ul id="list"></ul><button id="more" hidden>더 보기</button>
 </section>
@@ -71,7 +82,7 @@ const $=id=>document.getElementById(id), el=(t,x)=>{const e=document.createEleme
 const get=k=>{try{return localStorage.getItem(k)}catch{return null}}, set=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 const valid=c=>/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z0-9]{10}$/.test(c);
 function newCode(){const A='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';let c='';do{c='';while(c.length<10){const n=crypto.getRandomValues(new Uint8Array(1))[0];if(n<248)c+=A[n%62]}}while(!valid(c));return c}
-let code=get('hs-code'),items=[],mine={},view='vList',shown=30,seq=0;
+let code=null,items=[],mine={},view='',shown=30,seq=0;
 
 async function api(path,body){
  const r=await fetch(URL_+'/rest/v1/'+path,{method:body?'POST':'GET',headers:{apikey:KEY,'Content-Type':'application/json'},body:body&&JSON.stringify(body)});
@@ -85,7 +96,7 @@ async function vote(s,id){
  catch{$('msg').textContent='투표하지 못했어요. 잠시 후 다시 눌러 주세요.'}}
 const inSlot=(it,s)=>s[0]=='m'?it.month==+s.slice(1):(it.categories||[]).includes(s);
 const NAMES=Object.fromEntries([...MAIN,...MONTHS]);
-let slot='daesang',unlocked=false;const opened=new Set();let layout={};
+let slot='daesang',past=null;const opened=new Set();let layout={};
 // 폴더와 떡밥의 순서는 layout에 저장 (새 항목은 뒤에 붙음)
 function blocks(list){const map=new Map();
  for(const it of list){const fs=it.folders||[];
@@ -94,7 +105,7 @@ function blocks(list){const map=new Map();
  const at=(a,v)=>{const i=(a||[]).indexOf(v);return i<0?1e9:i},out=[...map.values()];
  for(const b of out)if(b.name){const o=layout.in?.[b.name];b.items.sort((x,y)=>at(o,x.id)-at(o,y.id))}
  return out.sort((x,y)=>at(layout.top,x.key)-at(layout.top,y.key))}
-function row(it,s,extra,pct){
+function row(it,s,extra,pct,readonly){
  const li=el('li'),d=el('div'),title=el(/^https?:\/\//.test(it.link)?'a':'span',it.title);
  if(title.tagName=='A'){title.href=it.link;title.target='_blank';title.rel='noopener'}
  d.append(title,el('br'),el('small',[it.date,extra].filter(Boolean).join(' / ')));
@@ -102,25 +113,33 @@ function row(it,s,extra,pct){
   if(v){m.controls=true;m.playsInline=true;m.preload='metadata';m.src=it.media+'#t=0.1'}else{m.loading='lazy';m.alt=it.title;m.src=it.media}
   li.append(m)}
  li.append(d);
- if(pct==null){const b=el('button',mine[s]==it.id?'투표함':'투표');if(mine[s]==it.id)b.className='on';b.onclick=()=>vote(s,it.id);li.append(b)}
+ if(readonly){}
+ else if(pct==null){const b=el('button',mine[s]==it.id?'투표함':'투표');if(mine[s]==it.id)b.className='on';b.onclick=()=>vote(s,it.id);li.append(b)}
  else{const bar=el('progress');bar.max=100;bar.value=pct;d.append(el('br'),bar);li.append(el('b',pct.toFixed(1)+'%'))}
  return li}
+function marks(){
+ const on=view=='ballot';let n=0;
+ for(const b of [...$('chips').children,...$('months').children]){const v=b.dataset.v,voted=on&&mine[v]!=null;
+  b.textContent=(voted?'✓ ':'')+b.dataset.n}
+ for(const [v] of [...MAIN,...MONTHS])if(mine[v]!=null)n++;
+ $('done').textContent=on?`20개 부문 중 ${n}개에 투표했어요. ✓ 표시가 투표한 부문이에요.`:''}
 async function render(quiet){
  if(quiet&&[...$('list').querySelectorAll('video')].some(v=>!v.paused))return;
- const me=++seq,list=$('list'),locked=view=='vMine'&&!unlocked;
- $('pick').hidden=view=='vMine';$('gate').hidden=!locked;$('more').hidden=true;
- $('head').textContent=view=='vMine'?'투표 내역':NAMES[slot]+(view=='vRank'?' 순위':'');
+ const me=++seq,list=$('list'),picking=view=='ballot'||view=='rank';
+ $('pick').hidden=!picking;$('more').hidden=true;marks();
+ $('head').textContent=picking?NAMES[slot]+(view=='rank'?' 현황':''):'';
  if(!quiet){list.textContent='';$('msg').textContent=''}
- if(view=='vMine'){
-  if(locked)return;
-  for(const [s,n] of [...MAIN,...MONTHS]){const it=items.find(i=>i.id==mine[s]);if(it)list.append(row(it,s,n))}
-  if(!list.children.length)$('msg').textContent='아직 투표한 떡밥이 없어요.';return}
+ if(view=='history'){
+  if(!past)return;
+  for(const [s,n] of [...MAIN,...MONTHS]){const it=items.find(i=>i.id==past[s]);if(it)list.append(row(it,s,n,null,true))}
+  if(!list.children.length)$('msg').textContent='이 코드의 투표 기록이 없어요. 대소문자를 확인해 주세요.';return}
+ if(!picking)return;
  const c=items.filter(i=>inSlot(i,slot));
  if(!c.length){list.textContent='';$('msg').textContent='이 부문의 후보가 아직 없어요.';return}
- if(view=='vRank'){
+ if(view=='rank'){
   try{let p={};
    if(URL_)for(const r of await api('rpc/ranking',{p_slot:slot}))p[r.item_id]=+r.pct;
-   else{const m=await fetchMine(code);if(m[slot])p[m[slot]]=100}
+   else{const m=code?await fetchMine(code):{};if(m[slot])p[m[slot]]=100}
    if(me!=seq)return;
    list.replaceChildren(...c.sort((a,b)=>(p[b.id]||0)-(p[a.id]||0)).map((it,i)=>row(it,slot,(p[it.id]?(1+c.filter(x=>(p[x.id]||0)>p[it.id]).length)+'위':''),p[it.id]||0)));
    $('msg').textContent=URL_?'10초마다 새로 고쳐져요.':'미리보기: 이 기기의 투표만 반영돼요.'}
@@ -135,36 +154,43 @@ async function render(quiet){
   d.append(el('summary','📁 '+b.name),ul);li.append(d);return li}));
  $('more').hidden=bs.length<=shown}
 function pick(v){
- slot=v;shown=30;if(view=='vMine')view='vList';
+ slot=v;shown=30;
  for(const b of [...$('chips').children,...$('months').children])b.classList.toggle('on',b.dataset.v==v||(b.dataset.v=='month'&&v[0]=='m'));
- tabs();render();$('head').scrollIntoView({behavior:'smooth'})}
-const tabs=()=>{for(const x of ['vList','vMine','vRank'])$(x).classList.toggle('on',x==view)};
-function chip(box,v,n,fn){const b=el('button',n);b.dataset.v=v;b.onclick=fn;$(box).append(b)}
+ render();$('head').scrollIntoView({behavior:'smooth'})}
+function chip(box,v,n,fn){const b=el('button',n);b.dataset.v=v;b.dataset.n=n;b.onclick=fn;$(box).append(b)}
 for(const [v,n] of MAIN)chip('chips',v,n.replace('올해의 ',''),()=>{$('months').hidden=true;pick(v)});
 chip('chips','month','월별 훈선 TOP12',()=>{$('months').hidden=!$('months').hidden});
 for(const [v,n] of MONTHS)chip('months',v,n.replace(' 훈선',''),()=>pick(v));
 $('chips').firstChild.classList.add('on');
-async function enter(){
- if(!code||!valid(code)){code=newCode();set('hs-code',code)}
- $('code').textContent=code;
+async function load(){
+ const me=++seq;$('msg').textContent='불러오는 중이에요...';
  try{items=URL_?await api('items?select=*&order=sort.asc,date.desc.nullslast,id.desc'):[{id:1,title:'예시 떡밥 A',date:'2026-01-01',month:1,categories:['daesang','twoshot']},{id:2,title:'예시 떡밥 B',date:'2026-02-14',month:2,categories:['daesang','reels']}];
   if(URL_)try{layout=(await api('layout?select=data'))[0]?.data||{}}catch{}
-  render()}catch{$('msg').textContent='불러오지 못했어요. 새로고침해 주세요.'}}
+  if(me==seq)render()}catch{if(me==seq)$('msg').textContent='불러오지 못했어요. 새로고침해 주세요.'}}
 $('note').textContent=URL_?'':'미리보기 모드: 예시 후보이며 투표는 이 기기에만 저장돼요.';
 $('more').onclick=()=>{shown+=30;render()};
-for(const id of ['vList','vMine','vRank'])$(id).onclick=()=>{view=id;tabs();render()};
 $('copy').onclick=()=>navigator.clipboard.writeText(code).then(()=>$('msg').textContent='코드를 복사했어요.',()=>$('msg').textContent='코드를 길게 눌러 복사해 주세요.');
-$('open').onclick=async()=>{const c=$('key').value.trim();
+$('first').onclick=()=>{
+ if(get('hs-code')&&!confirm('이 브라우저에서 받은 코드가 이미 있어요. 새 코드를 받을까요?\n기존 투표를 이어서 하려면 [취소]를 눌러 주세요.'))return;
+ code=newCode();mine={};set('hs-code',code);location.hash='#new'};
+$('gate').onsubmit=async e=>{e.preventDefault();const c=$('key').value.trim(),at=view;
  if(!valid(c)){$('msg').textContent='영문자와 숫자가 섞인 10자 코드를 입력해 주세요.';return}
- try{const m=await fetchMine(c);
-  if(c!=code&&!Object.keys(m).length){$('msg').textContent='이 코드의 투표 내역이 없어요. 대소문자를 확인해 주세요.';return}
-  code=c;set('hs-code',c);$('code').textContent=c;mine=m;unlocked=true;$('key').value='';render()}
+ try{const m=await fetchMine(c);if(view!=at)return;
+  if(at=='history'){past=m;$('gate').hidden=true;$('key').value='';await load();return}
+  if(!Object.keys(m).length&&!confirm('이 코드의 투표 기록이 아직 없어요. 대소문자가 맞다면 [확인]을 눌러 주세요.'))return;
+  code=c;mine=m;set('hs-code',c);location.hash='#ballot'}
  catch{$('msg').textContent='불러오지 못했어요. 다시 시도해 주세요.'}};
-setInterval(()=>{if(view=='vRank'&&location.hash=='#vote'&&!document.hidden)render(true)},10000);
-let entered=false;
-function route(){const h=location.hash;
- $('home').hidden=h=='#vote'||h=='#recap';$('awards').hidden=h!='#vote';$('recap').hidden=h!='#recap';
- if(h=='#vote'&&!entered){entered=true;enter()}scrollTo(0,0)}
+setInterval(()=>{if(view=='rank'&&!document.hidden)render(true)},10000);
+const TITLES={new:'이용자 코드 받기',continue:'기존 투표 이어서 하기',ballot:'어워즈 투표',history:'투표 이력',rank:'실시간 투표 현황'};
+function route(){const h=location.hash.slice(1);
+ if((h=='new'||h=='ballot')&&!code){location.replace(h=='new'?'#vote':'#continue');return}
+ view=TITLES[h]?h:'';past=null;seq++;
+ $('home').hidden=h=='vote'||h=='recap'||!!view;$('menu').hidden=h!='vote';$('awards').hidden=!view;$('recap').hidden=h!='recap';
+ $('title').textContent=TITLES[view]||'';$('codebox').hidden=view!='new'&&view!='ballot';$('start').hidden=view!='new';
+ $('gate').hidden=view!='continue'&&view!='history';$('key').value='';$('code').textContent=code||'';
+ $('pick').hidden=true;$('months').hidden=!(slot[0]=='m');$('list').textContent='';$('msg').textContent='';$('head').textContent='';$('done').textContent='';$('more').hidden=true;
+ if(view=='ballot'||view=='rank')load();
+ scrollTo(0,0)}
 addEventListener('hashchange',route);
 const slots=[];
 function addSlot(name,grid){
