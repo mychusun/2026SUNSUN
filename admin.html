@@ -11,6 +11,7 @@ li{background:#fff;border:3px solid #2b446e;padding:8px;margin-bottom:8px;overfl
 <h1>관리자</h1><p id="msg" role="status"></p>
 <form id="login"><label>이메일<input id="email" type="email" required autocomplete="username"></label><label>비밀번호<input id="pw" type="password" required autocomplete="current-password"></label><button>로그인</button></form>
 <div id="app" hidden>
+<p><button type="button" id="try">투표 화면 테스트하기</button></p>
 <form id="period"><h2>투표 기간</h2>
 <label>시작<input id="from" type="datetime-local"></label><label>마감<input id="to" type="datetime-local"></label>
 <button>기간 저장</button><p id="pstate"></p></form>
@@ -90,6 +91,8 @@ function draw(){
   const li=el('li'),ul=el('ul');li.className='folder';li.append(el('b','📁 '+b.name+' '),...arrows(bs,i,bs),ul);
   ul.append(...hit.map(it=>entry(it,b.items,b.items.indexOf(it),bs)));out.push(li)});
  $('list').replaceChildren(...out)}
+// 같은 탭에서 이동해야 관리자 확인 정보가 전달됨
+$('try').onclick=()=>{try{sessionStorage.setItem('hs-admin',token)}catch{say('이 브라우저에서는 테스트 화면을 열 수 없어요.');return}location.href='./#vote'};
 $('login').onsubmit=async e=>{e.preventDefault();
  if(!URL_){say('admin.html에 URL_과 KEY를 먼저 넣어 주세요.');return}
  try{token=(await api('/auth/v1/token?grant_type=password','POST',{email:$('email').value,password:$('pw').value})).access_token;
