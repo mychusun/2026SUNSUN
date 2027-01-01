@@ -260,7 +260,7 @@ $('save').onclick=async()=>{
   box(x,y,365,385,'#fff');if(s.filled)g.drawImage(s.cv,0,45,600,510,x+12,y+12,341,290);else box(x+12,y+12,341,290,'#f4f8ff');
   g.fillStyle='#2b446e';g.font='26px '+F;g.fillText(s.name,x+182,y+336,345);
   g.font='22px '+F;g.fillText(s.cap.value,x+182,y+368,345)});
- const data=c.toDataURL('image/png'),img=el('img'),a=el('a',t('이미지 내려받기'));img.src=data;img.alt=t('완성한 연말결산');a.href=data;a.download='2026-hunsun.png';
+ const data=c.toDataURL('image/png'),img=el('img'),a=el('a',t('이미지 내려받기'));img.src=data;img.alt=t('완성한 연말결산');a.href=data;a.download='2026-sunsun.png';
  $('out').replaceChildren(el('p',t('내려받기가 안 되면 아래 이미지를 길게 눌러 저장하세요.')),a,img);a.click()};
 $('langsel').value=L;
 $('langsel').onchange=()=>{const v=$('langsel').value;
